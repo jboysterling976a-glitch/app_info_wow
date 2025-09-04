@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Farm de telas wow</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: #0b0c0f;
+            color: #d1d5db;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            margin: 0;
+            overflow: auto;
+            padding: 2rem;
+        }
+
+        .tracker-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2.5rem;
+            background-color: #1f2937;
+            border-radius: 1rem;
+            box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #374151;
+            width: 90%;
+            max-width: 800px;
+        }
+        
+        .sessions-remaining-box {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background-color: #4b5563;
+            color: #e5e7eb;
+            font-weight: bold;
+            padding: 0.75rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            min-width: 150px;
+        }
+        
+        .title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #4f46e5;
+            text-align: center;
+            letter-spacing: -0.05em;
+            margin-top: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .title i {
+            color: #a5b4fc;
+        }
+
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            width: 100%;
+            max-width: 600px;
+            justify-content: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            flex-grow: 1;
+            min-width: 150px;
+        }
+
+        .input-group label {
+            font-weight: bold;
+            color: #9ca3af;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .input-group input {
+            background-color: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            color: #d1d5db;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        .input-group input:focus {
+            border-color: #63b3ed;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            width: 100%;
+            max-width: 600px;
+            margin-top: 1rem;
+        }
+
+        .button-group button {
+            flex: 1;
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        #addButton {
+            background-color: #4f46e5;
+            color: #ffffff;
+        }
+        #addButton:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+        #clearButton {
+            background-color: #dc2626;
+            color: #ffffff;
+        }
+        #clearButton:hover {
+            background-color: #b91c1c;
+            transform: translateY(-2px);
+        }
+        #downloadButton {
+            background-color: #10b981;
+            color: #ffffff;
+        }
+        #downloadButton:hover {
+            background-color: #047857;
+            transform: translateY(-2px);
+        }
+
+        .total-display {
+            font-size: 1.75rem;
+            font-weight: bold;
+            color: #a5b4fc;
+            text-align: center;
+            margin-top: 1rem;
+        }
+
+        .gold-meta {
+            font-size: 1.25rem;
+            color: #e5e7eb;
+            text-align: center;
+            margin-top: 0.5rem;
+        }
+        
+        .gold-meta-line {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .gold-meta-line span, .gold-meta-line input {
+            font-weight: bold;
+            color: #fcd34d;
+            background: transparent;
+            border: none;
+            text-align: right;
+            outline: none;
+            width: 120px;
+            padding: 0;
+            margin: 0;
+        }
+
+        #messageBox {
+            color: #ef4444;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            min-height: 1.5rem;
+        }
+
+        #goldChart {
+            background-color: #374151;
+            border-radius: 0.5rem;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.1);
+            margin-top: 2rem;
+            width: 100%;
+        }
+
+        .sessions-table-container {
+            width: 100%;
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+
+        .sessions-table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #374151;
+            border-radius: 0.5rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1-px rgba(0, 0, 0, 0.06);
+        }
+
+        .sessions-table th, .sessions-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #1f2937;
+        }
+
+        .sessions-table th {
+            background-color: #1f2937;
+            color: #63b3ed;
+            font-weight: bold;
+        }
+
+        .sessions-table tbody tr:hover {
+            background-color: #2d3748;
+        }
+        
+        .delete-btn {
+            background-color: transparent;
+            border: none;
+            color: #dc2626;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: color 0.2s;
+        }
+
+        .delete-btn:hover {
+            color: #b91c1c;
+        }
+
+        .sessions-counter {
+            background-color: #4b5563;
+            color: #e5e7eb;
+            font-weight: bold;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .sessions-counter i {
+            color: #4ade80;
+        }
+    </style>
+</head>
+<body>
+    <div class="tracker-container">
+        <!-- Sesiones restantes -->
+        <div class="sessions-remaining-box">
+            Sesiones Restantes: <span id="sessionsRemaining">10</span>
+        </div>
+
+        <h1 class="title">
+            <i class="fas fa-hand-holding-usd"></i>
+            Farm de telas wow
+        </h1>
+
+        <div class="input-row">
+            <div class="input-group">
+                <label for="playerInput">
+                    <i class="fas fa-user text-blue-400"></i> Nombre del Jugador:
+                </label>
+                <input type="text" id="playerInput" placeholder="Ej: Player1">
+            </div>
+            <div class="input-group">
+                <label for="goldInput">
+                    <i class="fas fa-coins text-yellow-400"></i> Cantidad de Oro:
+                </label>
+                <input type="text" id="goldInput" placeholder="Ej: 500.50 o 500,50">
+            </div>
+            <div class="input-group">
+                <label for="timeInput">
+                    <i class="fas fa-clock text-purple-400"></i> Tiempo de la Sesión:
+                </label>
+                <input type="text" id="timeInput" placeholder="Ej: 1h 30m">
+            </div>
+        </div>
+
+        <div class="button-group">
+            <button id="addButton">Añadir Oro</button>
+            <button id="clearButton">Borrar Datos</button>
+            <button id="downloadButton">Descargar Sesión</button>
+        </div>
+
+        <div id="messageBox"></div>
+
+        <div class="gold-meta">
+            <div class="gold-meta-line">
+                <i class="fas fa-bullseye text-yellow-500"></i>
+                Meta: 
+                <span id="goldGoalTotalDisplay" contenteditable="true"></span>
+                | Restante: <span id="goldGoalRemaining"></span>
+            </div>
+        </div>
+        
+        <div class="total-display">
+            Total de Oro Acumulado: <br>
+            <span id="totalGold">0</span>
+        </div>
+
+        <div class="sessions-table-container">
+            <h2 class="text-xl font-bold text-center mb-4 text-white">Registro de Sesiones</h2>
+            <table class="sessions-table">
+                <thead>
+                    <tr>
+                        <th>Jugador</th>
+                        <th>Oro</th>
+                        <th>Tiempo</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="sessionsTableBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="sessions-counter" id="sessionsCounterBox">
+            <i class="fas fa-check-circle"></i> Sesiones completadas: <span id="sessionsCount">0</span>
+        </div>
+
+        <canvas id="goldChart" width="600" height="400"></canvas>
+    </div>
+
+    <script>
+        const playerInput = document.getElementById('playerInput');
+        const goldInput = document.getElementById('goldInput');
+        const timeInput = document.getElementById('timeInput');
+        const addButton = document.getElementById('addButton');
+        const clearButton = document.getElementById('clearButton');
+        const downloadButton = document.getElementById('downloadButton');
+        const totalGoldDisplay = document.getElementById('totalGold');
+        const goldGoalTotalDisplay = document.getElementById('goldGoalTotalDisplay');
+        const goldGoalRemainingSpan = document.getElementById('goldGoalRemaining');
+        const messageBox = document.getElementById('messageBox');
+        const sessionsTableBody = document.getElementById('sessionsTableBody');
+        const chartCanvas = document.getElementById('goldChart');
+        const ctx = chartCanvas.getContext('2d');
+        const sessionsCounterBox = document.getElementById('sessionsCounterBox');
+        const sessionsCountSpan = document.getElementById('sessionsCount');
+        const sessionsRemainingSpan = document.getElementById('sessionsRemaining');
+        const SESSIONS_TARGET = 10;
+        
+        let playersGold = {};
+        let totalGold = 0;
+        let sessions = [];
+        let sessionsCompleted = 0;
+        const playerColors = ['#63b3ed', '#4f46e5', '#a5b4fc', '#81e6d9', '#f6ad55', '#fc8181'];
+        let currentGoldGoal = 300000;
+
+        function updateGoalDisplay() {
+            goldGoalTotalDisplay.textContent = currentGoldGoal.toLocaleString('es-ES');
+            goldGoalRemainingSpan.textContent = Math.max(0, currentGoldGoal - totalGold).toLocaleString('es-ES');
+        }
+
+        goldGoalTotalDisplay.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                goldGoalTotalDisplay.blur();
+            }
+        });
+        
+        goldGoalTotalDisplay.addEventListener('blur', () => {
+            const newGoalStr = goldGoalTotalDisplay.textContent.trim().replaceAll('.', '').replace(',', '.');
+            const newGoal = parseFloat(newGoalStr);
+
+            if (!isNaN(newGoal) && newGoal > 0) {
+                currentGoldGoal = newGoal;
+                updateGoalDisplay();
+                showMessage('Meta de oro actualizada correctamente.', false);
+            } else {
+                updateGoalDisplay();
+                showMessage('Por favor, ingresa una meta de oro válida.', true);
+            }
+        });
+
+        function showMessage(message, isError = true) {
+            messageBox.textContent = message;
+            messageBox.style.color = isError ? '#ef4444' : '#4ade80';
+        }
+
+        function drawChart() {
+            ctx.clearRect(0, 0, chartCanvas.width, chartCanvas.height);
+
+            const players = Object.keys(playersGold);
+            if (players.length === 0) {
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '20px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Añade un jugador para ver el gráfico', chartCanvas.width / 2, chartCanvas.height / 2);
+                return;
+            }
+            
+            const goldValues = Object.values(playersGold);
+            const total = goldValues.reduce((sum, value) => sum + value, 0);
+
+            if (total === 0) {
+                ctx.fillStyle = '#9ca3af';
+                ctx.font = '20px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Añade una cantidad de oro válida', chartCanvas.width / 2, chartCanvas.height / 2);
+                return;
+            }
+
+            const centerX = chartCanvas.width / 2;
+            const centerY = chartCanvas.height / 2;
+            const outerRadius = Math.min(centerX, centerY) - 50;
+            const innerRadius = outerRadius * 0.6;
+            let currentAngle = 0;
+
+            players.forEach((player, index) => {
+                const gold = playersGold[player];
+                const sliceAngle = (gold / total) * 2 * Math.PI;
+                const endAngle = currentAngle + sliceAngle;
+                const color = playerColors[index % playerColors.length];
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, outerRadius, currentAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = color;
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, innerRadius, 0, 2 * Math.PI);
+                ctx.closePath();
+                ctx.fillStyle = '#374151';
+                ctx.fill();
+
+                const midAngle = currentAngle + sliceAngle / 2;
+                const textX = centerX + (outerRadius * 0.8) * Math.cos(midAngle);
+                const textY = centerY + (outerRadius * 0.8) * Math.sin(midAngle);
+                
+                ctx.fillStyle = '#d1d5db';
+                ctx.font = '14px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const percentage = ((gold / total) * 100).toFixed(1);
+                ctx.fillText(`${player}`, textX, textY - 10);
+                ctx.fillText(`${percentage}%`, textX, textY + 10);
+                
+                currentAngle = endAngle;
+            });
+        }
+
+        function updateSessionsTableAndCounters() {
+            sessionsTableBody.innerHTML = '';
+            sessions.forEach((session, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${session.player}</td>
+                    <td>${session.gold.toLocaleString('es-ES')}</td>
+                    <td>${session.time}</td>
+                    <td>
+                        <button class="delete-btn" data-index="${index}">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </td>
+                `;
+                sessionsTableBody.appendChild(row);
+            });
+            
+            sessionsCompleted = Math.floor(sessions.length / 2);
+            sessionsCountSpan.textContent = sessionsCompleted;
+            sessionsCounterBox.style.display = sessionsCompleted > 0 ? 'flex' : 'none';
+
+            const sessionsRemaining = Math.max(0, SESSIONS_TARGET - sessionsCompleted);
+            sessionsRemainingSpan.textContent = sessionsRemaining;
+        }
+        
+        addButton.addEventListener('click', () => {
+            const playerName = playerInput.value.trim();
+            const goldAmountStr = goldInput.value.trim().replaceAll('.', '').replace(',', '.');
+            const goldAmount = parseFloat(goldAmountStr);
+            const timeStr = timeInput.value.trim();
+
+            if (!playerName) {
+                showMessage('Por favor, ingresa el nombre de un jugador.');
+                return;
+            }
+            if (isNaN(goldAmount) || goldAmount <= 0) {
+                showMessage('Por favor, ingresa una cantidad de oro válida.');
+                return;
+            }
+            if (!timeStr) {
+                showMessage('Por favor, ingresa el tiempo de la sesión.');
+                return;
+            }
+            
+            if (playersGold[playerName]) {
+                playersGold[playerName] += goldAmount;
+            } else {
+                playersGold[playerName] = goldAmount;
+            }
+
+            sessions.push({ player: playerName, gold: goldAmount, time: timeStr });
+
+            totalGold += goldAmount;
+            totalGoldDisplay.textContent = totalGold.toLocaleString('es-ES');
+            updateGoalDisplay();
+            
+            playerInput.value = '';
+            goldInput.value = '';
+            timeInput.value = '';
+            showMessage('');
+
+            drawChart();
+            updateSessionsTableAndCounters();
+        });
+
+        sessionsTableBody.addEventListener('click', (e) => {
+            if (e.target.closest('.delete-btn')) {
+                const deleteBtn = e.target.closest('.delete-btn');
+                const index = parseInt(deleteBtn.dataset.index);
+                
+                if (index >= 0 && index < sessions.length) {
+                    const sessionToDelete = sessions[index];
+
+                    totalGold -= sessionToDelete.gold;
+                    totalGoldDisplay.textContent = totalGold.toLocaleString('es-ES');
+                    updateGoalDisplay();
+                    
+                    playersGold[sessionToDelete.player] -= sessionToDelete.gold;
+                    if (playersGold[sessionToDelete.player] <= 0) {
+                        delete playersGold[sessionToDelete.player];
+                    }
+
+                    sessions.splice(index, 1);
+                    
+                    updateSessionsTableAndCounters();
+                    drawChart();
+                    showMessage('Sesión eliminada correctamente.', false);
+                }
+            }
+        });
+
+        clearButton.addEventListener('click', () => {
+            playersGold = {};
+            totalGold = 0;
+            sessions = [];
+            sessionsCompleted = 0;
+
+            totalGoldDisplay.textContent = '0';
+            updateGoalDisplay();
+            updateSessionsTableAndCounters();
+            drawChart();
+            showMessage('Todos los datos han sido borrados.', false);
+        });
+
+        downloadButton.addEventListener('click', () => {
+            if (sessions.length === 0) {
+                showMessage('No hay sesiones para descargar.', true);
+                return;
+            }
+
+            const now = new Date();
+            const day = String(now.getDate()).padStart(2, '0');
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const year = now.getFullYear();
+            const formattedDate = `${day}/${month}/${year}`;
+
+            let content = formattedDate + '\n\n';
+
+            sessions.forEach((session, index) => {
+                const formattedGold = session.gold.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                content += `tray ${index + 1} ${session.player} ${formattedGold} ${session.time}\n`;
+            });
+
+            const formattedTotalGold = totalGold.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            content += `\nTotal de Oro del día: ${formattedTotalGold}\n`;
+            
+            const sessionsRemaining = Math.max(0, SESSIONS_TARGET - sessionsCompleted);
+            if (sessionsRemaining > 0) {
+                content += `\nFaltaron ${sessionsRemaining} sesiones para llegar a la meta de ${SESSIONS_TARGET}.`;
+            } else {
+                content += `\n¡Felicidades, has completado la meta de ${SESSIONS_TARGET} sesiones!`;
+            }
+
+            const goldDifference = totalGold - currentGoldGoal;
+            if (goldDifference >= 0) {
+                content += `\nMeta superada con éxito. Superaste la meta por ${goldDifference.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} de oro.`;
+            } else {
+                content += `\nMeta no cumplida. Faltaron ${Math.abs(goldDifference).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} de oro para superar la meta.`;
+            }
+
+            const blob = new Blob([content], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sesion_oro.txt';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showMessage('Archivo de sesión descargado con éxito.', false);
+        });
+
+        playerInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                goldInput.focus();
+            }
+        });
+
+        goldInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                timeInput.focus();
+            }
+        });
+
+        timeInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addButton.click();
+            }
+        });
+
+        updateGoalDisplay();
+        drawChart();
+        updateSessionsTableAndCounters();
+    </script>
+</body>
+</html>
